@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>North Pole Architecture Lab</title><link rel="stylesheet" href="site.css"><script src="console.js" defer></script></head>
+<body>
+<header><a class="brand" href="/">&#10022; NORTH POLE <strong>ARCHITECTURE LAB</strong></a><nav><a href="/">Dispatch console</a><a href="architecture.html">Architecture lab</a></nav><span class="badge">AZURE WELL-ARCHITECTED / AI WORKLOADS</span></header>
+<main>
+<section class="hero"><div><p class="eyebrow">MAKE THE PLATFORM VISIBLE</p><h1>Santa has an SLO.<br><em>Let's protect it.</em></h1><p>Every action below changes the same real Azure-backed workload.</p></div><div class="santa">&#127873;</div></section>
+<section class="unlock"><label>Presenter token <input id="token" type="password" autocomplete="off" placeholder="Unlock architectural experiments"></label><button id="unlock">Unlock operations</button><span id="connection">Locked</span></section>
+<p class="notice">Exactly five prompt-agent names. Concurrency creates more in-flight calls, not additional specialist definitions. This is application-orchestrated multi-agent processing, not Foundry-native autonomous handoff.</p>
+<div id="error" role="alert" hidden></div><p id="result" aria-live="polite"></p>
+<section class="panel"><h2>Follow the Azure data path</h2><pre class="diagram">Presenter / browser
+    |
+    v
+Container Apps HTTPS API --&gt; Azure Content Safety
+    |
+    v
+Cosmos DB: order + outbox (one atomic partition transaction)
+    |
+    v
+Outbox dispatcher --&gt; Service Bus PeekLock --&gt; competing workers
+    |                                          |
+    |                         Foundry: Pip / Wren / Tinsel / Dash / Santa
+    |                                          |
+    +&lt;-- next durable handoff &lt;-- verified C# tool + Cosmos checkpoint
+                                               |
+                                      Azure Monitor traces / logs
+
+Service Bus backlog --&gt; KEDA --&gt; Container Apps replicas (1-3)
+Permanent stage failure --&gt; broker DLQ --&gt; operator fix + safe replay</pre></section>
+<section class="feature-grid">
+<article class="panel"><p class="eyebrow">PERFORMANCE EFFICIENCY</p><h2>Queue the Christmas Eve burst</h2><p>Post ten real letters. Service Bus holds stage messages; letters progress independently. Cosmos DB retains their status when the browser closes.</p><button data-action="batch">Post 10 letters in bulk</button><p class="source"><a href="https://learn.microsoft.com/azure/architecture/patterns/competing-consumers">Microsoft: Competing Consumers pattern</a></p></article>
+<article class="panel"><p class="eyebrow">PERFORMANCE + COST</p><h2>Scale workers, not agent names</h2><p>Set ten concurrent handlers per replica. KEDA separately scales replicas from queue depth. More handlers do not increase model tokens-per-minute quota.</p><button data-action="scale">Enable 10 workers / replica</button><p class="source"><a href="https://learn.microsoft.com/azure/container-apps/scale-app">Microsoft: Container Apps scaling</a></p></article>
+<article class="panel"><p class="eyebrow">RELIABILITY</p><h2>Break Wren, not the whole workshop</h2><p>The injected Warehouse fault sends that stage to the real Service Bus dead-letter subqueue. Pip's accepted wishlist remains committed.</p><button data-action="poison">Inject Warehouse outage</button><p class="source"><a href="https://learn.microsoft.com/azure/service-bus-messaging/service-bus-dead-letter-queues">Microsoft: Service Bus dead-letter queues</a></p></article>
+<article class="panel"><p class="eyebrow">OPERATIONAL EXCELLENCE</p><h2>Repair and replay safely</h2><p>Clear the injected outage and create a new-generation durable handoff before removing the old dead letter. Already completed stages are not replayed.</p><button data-action="recover">Fix injected outage + replay DLQ</button><p class="source"><a href="https://learn.microsoft.com/azure/architecture/databases/guide/transactional-out-box-cosmos">Microsoft: Cosmos DB transactional outbox</a></p></article>
+<article class="panel"><p class="eyebrow">RELIABILITY</p><h2>A temporary fault is not a lost letter</h2><p>Inject one transient application fault. The worker logs it, abandons the locked message after backoff, and continues from the persisted stage.</p><button data-action="transient">Exercise bounded retry</button><p class="source"><a href="https://learn.microsoft.com/azure/service-bus-messaging/message-transfers-locks-settlement">Microsoft: Locks and settlement</a></p></article>
+<article class="panel"><p class="eyebrow">SECURITY</p><h2>Ask Azure to detect a prompt attack</h2><p>Run a safe instruction-override probe through the actual Prompt Shields API. The displayed verdict is the classifier's real result; the probe is never queued.</p><button data-action="safety">Run Azure Prompt Shields probe</button><p class="source"><a href="https://learn.microsoft.com/azure/ai-services/content-safety/quickstart-jailbreak">Microsoft: Prompt Shields quickstart</a></p></article>
+<article class="panel"><p class="eyebrow">OBSERVABILITY</p><h2>Follow an order across replicas</h2><p>The dispatch console shows persisted tool arguments, commits and response IDs. Azure Monitor receives correlated spans and logs; SDK GenAI tracing is preview. Message-content tracing stays off.</p><a href="/">Inspect the elf-to-Azure wire</a><p class="source"><a href="https://learn.microsoft.com/azure/foundry/observability/how-to/trace-agent-setup">Microsoft: Foundry tracing</a></p></article>
+<article class="panel"><p class="eyebrow">SECURITY + PRODUCTION TRADE-OFFS</p><h2>Private data path, explicit remaining gaps</h2><p>Container Apps reaches Cosmos through a private endpoint and private DNS in the lab VNet. Cosmos public access is disabled. Other services still use public endpoints with managed identity. Production additionally needs Entra operator authorization, broader private connectivity, durable global inventory, stronger rate admission, change-feed dispatch and tested disaster recovery.</p><p class="source"><a href="https://learn.microsoft.com/azure/well-architected/ai/">Microsoft: Well-Architected AI workload guidance</a></p></article>
+</section>
+</main><footer>Five specialist agents. Platform resilience comes from explicit architecture, not from adding another prompt.</footer>
+</body></html>

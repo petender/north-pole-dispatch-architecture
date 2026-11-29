@@ -1,0 +1,15 @@
+name: north-pole-dispatch-architecture
+services:
+  web:
+    project: ./src/NorthPole.Architecture
+    language: dotnet
+    host: containerapp
+    docker:
+      path: ./Dockerfile
+      remoteBuild: true
+hooks:
+  preprovision:
+    windows:
+      shell: pwsh
+      run: ./scripts/Initialize-Admin.ps1
+      interactive: false
