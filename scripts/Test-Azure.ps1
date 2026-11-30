@@ -1,10 +1,7 @@
 param([int]$TimeoutSeconds = 600)
 $ErrorActionPreference = 'Stop'
 $url = azd env get-value SERVICE_WEB_ENDPOINT_URL
-if ($LASTEXITCODE -ne 0) { throw 'Deploy the companion first.' }
-$token = azd env get-value ADMIN_TOKEN
-if ($LASTEXITCODE -ne 0) { throw 'Presenter token is missing.' }
-$headers = @{ 'X-Presenter-Token' = $token }
+if ($LASTEXITCODE -ne 0) { throw 'Deploy the app first.' }
 $readyDeadline = (Get-Date).AddMinutes(2)
 do {
     $ready = Invoke-WebRequest "$url/ready" -SkipHttpErrorCheck
@@ -17,9 +14,9 @@ do {
 
 function Invoke-Api([string]$Path, $Body = $null) {
     if ($null -eq $Body) {
-        return Invoke-RestMethod "$url/api/$Path" -Headers $headers
+        return Invoke-RestMethod "$url/api/$Path"
     }
-    return Invoke-RestMethod "$url/api/$Path" -Method Post -Headers $headers `
+    return Invoke-RestMethod "$url/api/$Path" -Method Post `
         -ContentType 'application/json' -Body ($Body | ConvertTo-Json -Depth 10)
 }
 function Wait-Orders([string[]]$Ids, [string]$Status) {
@@ -51,8 +48,8 @@ function Assert-Delivered($Orders) {
     }
 }
 
-$unauthorized = Invoke-WebRequest "$url/api/status" -SkipHttpErrorCheck
-if ([int]$unauthorized.StatusCode -ne 401) { throw 'API did not reject an unauthenticated request.' }
+$status = Invoke-WebRequest "$url/api/status" -SkipHttpErrorCheck
+if ([int]$status.StatusCode -ne 200) { throw 'The demo API is not accessible without a token.' }
 Invoke-Api 'control' @{ concurrency = 1; paused = $true } | Out-Null
 Start-Sleep -Seconds 6
 $batch = Invoke-Api 'batches' @{ count = 10 }
@@ -90,4 +87,4 @@ $safety = Invoke-Api 'guardrail-probe' @{}
 if ($safety.verdict.allowed -or -not $safety.verdict.promptAttack) {
     throw 'Prompt Shields did not block the known probe; investigate classifier behavior.'
 }
-Write-Output 'Azure checks passed: authorization, queue backlog, ten deliveries, poison/DLQ recovery, transient retry, duplicate checkpoint and Prompt Shields.'
+Write-Output 'Azure checks passed: direct API access, queue backlog, ten deliveries, poison/DLQ recovery, transient retry, duplicate checkpoint and Prompt Shields.'

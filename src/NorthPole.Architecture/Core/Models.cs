@@ -9,7 +9,6 @@ public sealed class WorkshopOptions
     public bool UseCompletedLessons { get; set; }
     public string ProjectEndpoint { get; set; } = "";
     public string ModelDeployment { get; set; } = "gpt-5.4-mini";
-    public string PresenterPassword { get; set; } = "";
     public int MaxModelCalls { get; set; } = 120;
 }
 

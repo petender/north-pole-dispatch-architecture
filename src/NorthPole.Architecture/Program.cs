@@ -1,6 +1,4 @@
 using System.Net;
-using System.Security.Cryptography;
-using System.Text;
 using Azure.Core;
 using Azure.Identity;
 using Azure.Messaging.ServiceBus;
@@ -17,8 +15,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOptions<ArchitectureOptions>().BindConfiguration("Architecture")
     .Validate(o => Uri.TryCreate(o.CosmosEndpoint, UriKind.Absolute, out _) &&
         Uri.TryCreate(o.SafetyEndpoint, UriKind.Absolute, out _) &&
-        !string.IsNullOrWhiteSpace(o.ServiceBusNamespace) && o.AdminToken.Length >= 24,
-        "Set Cosmos, Service Bus, Content Safety endpoints and a 24+ character presenter token.")
+        !string.IsNullOrWhiteSpace(o.ServiceBusNamespace),
+        "Set Cosmos, Service Bus and Content Safety endpoints.")
     .ValidateOnStart();
 builder.Services.AddOptions<WorkshopOptions>().BindConfiguration("Workshop")
     .Validate(o => o.Mode == "Foundry" && o.UseCompletedLessons && Uri.TryCreate(o.ProjectEndpoint, UriKind.Absolute, out _),
@@ -55,17 +53,6 @@ app.Use(async (context, next) =>
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
     context.Response.Headers["Content-Security-Policy"] =
         "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; frame-ancestors 'none'";
-    if (context.Request.Path.StartsWithSegments("/api"))
-    {
-        var options = context.RequestServices.GetRequiredService<Microsoft.Extensions.Options.IOptions<ArchitectureOptions>>().Value;
-        var supplied = context.Request.Headers["X-Presenter-Token"].ToString();
-        if (!CryptographicOperations.FixedTimeEquals(SHA256.HashData(Encoding.UTF8.GetBytes(supplied)),
-            SHA256.HashData(Encoding.UTF8.GetBytes(options.AdminToken))))
-        {
-            await Results.Problem("Unlock the operations console with the presenter token.", statusCode: 401).ExecuteAsync(context);
-            return;
-        }
-    }
     await next(context);
 });
 app.UseDefaultFiles();

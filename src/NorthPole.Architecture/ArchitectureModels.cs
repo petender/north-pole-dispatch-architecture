@@ -9,7 +9,6 @@ public sealed class ArchitectureOptions
     public string ServiceBusNamespace { get; set; } = "";
     public string SafetyEndpoint { get; set; } = "";
     public string QueueName { get; set; } = "letters";
-    public string AdminToken { get; set; } = "";
     public int StageTimeoutSeconds { get; set; } = 90;
 }
 

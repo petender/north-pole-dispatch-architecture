@@ -5,9 +5,6 @@ targetScope = 'subscription'
 param environmentName string
 param location string
 param principalId string
-@secure()
-@minLength(24)
-param adminToken string
 param modelCapacity int = 50
 param maxReplicas int = 3
 
@@ -24,7 +21,6 @@ module lab 'resources.bicep' = {
     environmentName: environmentName
     location: location
     principalId: principalId
-    adminToken: adminToken
     modelCapacity: modelCapacity
     maxReplicas: maxReplicas
   }

@@ -1,114 +1,66 @@
-# North Pole Dispatch: the Azure architecture edition
+# North Pole Dispatch: Azure architecture lab
 
-The same five Santa specialists, surrounded by a demonstrable Azure platform:
-**Microsoft Foundry, Service Bus, Cosmos DB, Container Apps, Content Safety
-and Azure Monitor**.
+Five Santa-themed Microsoft Foundry agents demonstrate the five Azure
+Well-Architected Framework pillars:
 
-Start with the [five guided Azure WAF demos](azure-admin.md). Each chapter starts
-with a Santa problem, introduces the Azure solution, gives exact app actions,
-and finishes with Azure portal or CLI validation.
+| Pillar | Live scenario |
+| --- | --- |
+| Performance efficiency | Queue ten letters and scale consumers |
+| Reliability | Break Wren, inspect the DLQ, recover the same order |
+| Security | Validate private Cosmos access and block a prompt attack |
+| Operational excellence | Trace a letter and reject duplicate work |
+| Cost optimization | Compare worker concurrency with model capacity |
 
-This repository is independent of the
-[developer workshop](https://github.com/petender/north-pole-dispatch).
-It reuses the five prompt-agent instruction/tool contracts, not that workshop's
-live Azure resources. All agents are implemented; there are no learner factories
-to fill in for this demonstration.
+## Deploy and present
 
-## Deploy
+Prerequisites: Git, Azure CLI, azd, and a subscription with model quota and
+permission to create resources and role assignments.
 
-From this repository's root, with Azure CLI, azd and PowerShell 7:
+**Deployment and usage incur Azure consumption costs. This demo has no sign-in:
+anyone who can reach its public URL can view and operate it. Use fictional data
+in a dedicated lab environment and remove it after the session.**
 
 ```powershell
+git clone https://github.com/petender/north-pole-dispatch-architecture.git
+cd north-pole-dispatch-architecture
 az login
 azd auth login
 azd env new northpole-architecture --location centralus
 azd up
 ```
 
-Choose your subscription. You need model quota and permission to create the
-resources and role assignments. ACR remote builds build the container in Azure.
-Provisioning and usage incur Azure charges.
+For an existing local environment, use `azd env select northpole-architecture`
+instead of `azd env new`. ACR builds the container remotely.
 
-Retrieve the token locally with `azd env get-value ADMIN_TOKEN`; enter it in
-the app's presenter-token field. **Do not commit or share the token.**
-
-## Demonstrate
-
-Open **Guided WAF lab** and unlock. Follow the numbered chapters:
-
-| Chapter | Experiment | Evidence |
-| --- | --- | --- |
-| 1. Performance | One letter, paused bulk intake, resume, increase concurrency | Queue drain and ten exact deliveries |
-| 2. Reliability | Inject a Warehouse failure, inspect DLQ, repair/replay | Same order resumes without repeating Pip |
-| 3. Security | Inspect private Cosmos path; run Prompt Shields probe | Blocked public data path and a real safety verdict |
-| 4. Operations | Trace one order and send duplicate work | Correlated logs, five commits, duplicate skipped |
-| 5. Cost | Compare model quota with worker capacity; pause responsibly | Real scale settings and cost boundaries |
-
-The guided page now includes its own live metrics, letter board and wire.
-**Dispatch console** remains available for free-form experiments.
-Infrastructure fixes are predeployed; buttons do not install a queue or private
-endpoint. The prompt probe is never queued, even if the classifier allows it.
-
-Five agent names do not mean five servers. Handler concurrency and KEDA replica
-scaling are separate. A short batch might finish before KEDA adds replicas;
-observe Azure rather than assume scale-out.
-
-The default deployment's observed limit is 50 model requests per minute, while
-ten complete letters need at least 100 responses. Allow a few minutes for the
-batch; quota-aware retries are visible in the wire. Raising concurrency alone
-does not remove this limit. See the guide's capacity-planning section.
+Open the deployed URL, choose **Guided WAF lab**, and follow the
+[step-by-step demo guide](azure-admin.md). There is no token or agent setup.
+**Dispatch console** provides the same actions for free-form demonstrations.
 
 ## Validate
+
+With .NET 10 and PowerShell 7:
 
 ```powershell
 dotnet test .\tests\NorthPole.Architecture.Tests
 .\scripts\Test-Azure.ps1
 ```
 
-The Azure test runs a ten-letter batch, a poison/recovery sequence, a transient
-failure, a duplicate-work probe and a Prompt Shields probe. It consumes real
-tokens. It verifies persisted stage outcomes, not the wording of model narration.
+The Azure check verifies direct API access, queue backlog, ten correct
+deliveries, DLQ recovery, retry, duplicate rejection and Prompt Shields.
 
-### Verified Azure run
+## Implementation
 
-The 29 November 2026 Central US deployment, since removed, passed all of the Azure
-checks above and nine local regression cases. Each bulk letter completed five stages, delivered
-two gifts weighing 1.6 kg, and retained its exact trusted destination.
-The run observed seven simultaneously running orders and two Container Apps
-replicas; these are observations, not throughput guarantees.
+Foundry prompt agents run behind a C# host on Container Apps. Service Bus carries
+work between stages; Cosmos stores order checkpoints and an atomic outbox.
+Content Safety screens intake; Application Insights correlates execution.
+Cosmos uses a private endpoint and VNet-integrated hosting.
 
-The actual broker DLQ/replay, transient retry, duplicate checkpoint and blocked
-Prompt Shields probe were verified. Application Insights received real SDK
-agent spans, correlated application stages and failure telemetry. Cosmos was
-reached through its approved private endpoint with public access disabled.
-
-## Architecture boundaries
-
-- Five Foundry prompt agents; application-orchestrated handoffs, not autonomous A2A.
-- Cosmos transactional order/outbox writes and ETag checks; dispatcher polls unsent
-  records. It does not implement the Cosmos change-feed reference architecture.
-- Service Bus PeekLock, duplicate detection and stale stage/generation rejection.
-- Real tool side effects remain local fictional domain operations; external systems
-  would need their own idempotency and transactional reservation design.
-- Per-letter demo stock and 5 kg manifests, not a globally shared toy warehouse.
-- Ten letters maximum per batch; 1-10 handlers per replica; 1-3 replicas.
-- Cosmos serverless/single region, private endpoint/private DNS and VNet-integrated
-  Container Apps; other service endpoints remain public with local key auth off.
-- Seven-day Cosmos TTL, 30-day workspace retention.
-- Shared presenter token, not production Entra user authorization.
-- Model-call budget is per process, not a financial cap.
-- Telemetry exports application and preview SDK GenAI spans. Message-content tracing
-  is off; fictional tool details still appear in persisted application events.
-- The DLQ alert has no notification action group; add your approved on-call routing.
-
-See [the infrastructure](infra/resources.bicep),
-[worker](src/NorthPole.Architecture/LetterWorker.cs) and
-[outbox implementation](src/NorthPole.Architecture/CosmosStore.cs).
+See the [infrastructure](infra/resources.bicep),
+[worker](src/NorthPole.Architecture/LetterWorker.cs), and
+[outbox store](src/NorthPole.Architecture/CosmosStore.cs).
 
 ## Clean up
 
 ```powershell
-azd down
+azd down --purge --force --environment northpole-architecture
 ```
-
-Review the confirmation. Delete only this companion's lab environment.

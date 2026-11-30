@@ -1,8 +1,6 @@
 param environmentName string
 param location string
 param principalId string
-@secure()
-param adminToken string
 param modelCapacity int
 param maxReplicas int
 
@@ -293,7 +291,6 @@ resource app 'Microsoft.App/containerApps@2025-01-01' = {
       activeRevisionsMode: 'Single'
       ingress: { external: true, targetPort: 8080, allowInsecure: false, transport: 'auto' }
       registries: [{ server: registry.properties.loginServer, identity: identity.id }]
-      secrets: [{ name: 'presenter-token', value: adminToken }]
     }
     template: {
       containers: [
@@ -313,7 +310,6 @@ resource app 'Microsoft.App/containerApps@2025-01-01' = {
             { name: 'Architecture__CosmosEndpoint', value: cosmos.properties.documentEndpoint }
             { name: 'Architecture__ServiceBusNamespace', value: '${bus.name}.servicebus.windows.net' }
             { name: 'Architecture__SafetyEndpoint', value: safety.properties.endpoint }
-            { name: 'Architecture__AdminToken', secretRef: 'presenter-token' }
           ]
         }
       ]

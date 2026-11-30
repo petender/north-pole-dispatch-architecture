@@ -1,12 +1,10 @@
 const $ = id => document.getElementById(id);
-let token = sessionStorage.getItem("northpole-token") || "";
 let snapshot = null, selected = null, busy = false, polling = false;
-if ($("token")) $("token").value = token;
 
 async function api(path, body) {
   const response = await fetch("/api/" + path, {
     method: body === undefined ? "GET" : "POST",
-    headers: { "X-Presenter-Token": token, "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body)
   });
   const result = await response.json();
@@ -74,19 +72,12 @@ function renderTrace() {
 }
 
 async function refresh() {
-  if (!token || polling) return;
+  if (polling) return;
   polling = true;
   try { snapshot = await api("status"); render(); }
   catch (error) { showError(error); }
   finally { polling = false; }
 }
-
-$("unlock").addEventListener("click", async () => {
-  token = $("token").value;
-  sessionStorage.setItem("northpole-token", token);
-  $("error").hidden = true;
-  await refresh();
-});
 
 async function act(action) {
   if (busy) return;

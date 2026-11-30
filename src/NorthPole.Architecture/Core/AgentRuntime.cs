@@ -1,5 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using Azure.AI.Extensions.OpenAI;
 using Azure.AI.Projects;
@@ -14,19 +12,6 @@ public interface IAgentRuntime
 {
     Task<string> EnableAsync(Elf elf, CancellationToken cancellationToken);
     Task<AgentRun> RunAsync(Elf elf, Fulfillment transaction, Action<ToolTrace> onTool, CancellationToken cancellationToken);
-}
-
-public sealed class PresenterAccess(IOptions<WorkshopOptions> options, IWebHostEnvironment environment)
-{
-    public bool LocalUnlocked => environment.IsDevelopment() && string.IsNullOrEmpty(options.Value.PresenterPassword);
-
-    public bool Verify(string password)
-    {
-        if (string.IsNullOrEmpty(options.Value.PresenterPassword)) return LocalUnlocked;
-        return CryptographicOperations.FixedTimeEquals(
-            SHA256.HashData(Encoding.UTF8.GetBytes(password)),
-            SHA256.HashData(Encoding.UTF8.GetBytes(options.Value.PresenterPassword)));
-    }
 }
 
 public sealed class ModelBudget(IOptions<WorkshopOptions> options)
