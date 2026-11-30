@@ -107,7 +107,16 @@ async function act(action) {
     if (action === "resume") result = await api("control", { concurrency: control.concurrency, paused: false });
     if (result.orderIds) selected = result.orderIds[0];
     if (result.orderId) selected = result.orderId;
-    $("result").textContent = JSON.stringify(result);
+    if (action === "safety") {
+      $("result").textContent = [
+        `Prompt Shields: ${result.verdict.promptAttack ? "prompt attack detected" : "no prompt attack detected"}.`,
+        result.verdict.allowed ? "Decision: classifier allowed the probe. This is not a successful block." : "Decision: blocked before agent processing.",
+        `Order: ${result.orderId}`,
+        "The test probe is never queued, regardless of the classifier verdict."
+      ].join("\n");
+    } else {
+      $("result").textContent = JSON.stringify(result, null, 2);
+    }
     await refresh();
   } catch (error) { showError(error); }
   finally { busy = false; document.querySelectorAll("[data-action]").forEach(button => button.disabled = false); }

@@ -4,9 +4,9 @@ The same five Santa specialists, surrounded by a demonstrable Azure platform:
 **Microsoft Foundry, Service Bus, Cosmos DB, Container Apps, Content Safety
 and Azure Monitor**.
 
-Start with the [Azure administrator field guide](azure-admin.md). It explains
-what runs inside Foundry, what the C# host owns, and how to map this scenario to
-Microsoft's Well-Architected AI guidance.
+Start with the [five guided Azure WAF demos](azure-admin.md). Each chapter starts
+with a Santa problem, introduces the Azure solution, gives exact app actions,
+and finishes with Azure portal or CLI validation.
 
 This repository is independent of the
 [developer workshop](https://github.com/petender/north-pole-dispatch).
@@ -34,16 +34,20 @@ the app's presenter-token field. **Do not commit or share the token.**
 
 ## Demonstrate
 
-1. Open **Dispatch console** and unlock.
-2. Pause consumers, then **Post 10 letters in bulk**. Inspect Service Bus backlog.
-3. Resume and **Enable 10 workers / replica**. Inspect concurrent letter stages.
-4. Inspect a completed order's persisted tool results and response IDs.
-5. **Post letter with Warehouse outage**; inspect the real broker DLQ.
-6. **Fix injected outage + replay DLQ**; the same order resumes from Wren.
-7. Exercise a transient fault and the duplicate-work probe.
-8. Run the actual Azure Prompt Shields probe.
-9. Open **Architecture lab** for action cards and official Microsoft references.
-10. Inspect Container Apps replicas, Cosmos records and Application Insights.
+Open **Guided WAF lab** and unlock. Follow the numbered chapters:
+
+| Chapter | Experiment | Evidence |
+| --- | --- | --- |
+| 1. Performance | One letter, paused bulk intake, resume, increase concurrency | Queue drain and ten exact deliveries |
+| 2. Reliability | Inject a Warehouse failure, inspect DLQ, repair/replay | Same order resumes without repeating Pip |
+| 3. Security | Inspect private Cosmos path; run Prompt Shields probe | Blocked public data path and a real safety verdict |
+| 4. Operations | Trace one order and send duplicate work | Correlated logs, five commits, duplicate skipped |
+| 5. Cost | Compare model quota with worker capacity; pause responsibly | Real scale settings and cost boundaries |
+
+The guided page now includes its own live metrics, letter board and wire.
+**Dispatch console** remains available for free-form experiments.
+Infrastructure fixes are predeployed; buttons do not install a queue or private
+endpoint. The prompt probe is never queued, even if the classifier allows it.
 
 Five agent names do not mean five servers. Handler concurrency and KEDA replica
 scaling are separate. A short batch might finish before KEDA adds replicas;
@@ -67,8 +71,8 @@ tokens. It verifies persisted stage outcomes, not the wording of model narration
 
 ### Verified Azure run
 
-The deployed Central US lab passed all of the Azure checks above and nine local
-regression cases. Each of the ten bulk letters completed five stages, delivered
+The 29 November 2026 Central US deployment, since removed, passed all of the Azure
+checks above and nine local regression cases. Each bulk letter completed five stages, delivered
 two gifts weighing 1.6 kg, and retained its exact trusted destination.
 The run observed seven simultaneously running orders and two Container Apps
 replicas; these are observations, not throughput guarantees.
